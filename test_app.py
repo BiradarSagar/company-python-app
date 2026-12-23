@@ -1,4 +1,8 @@
-from app import welcome
+from app import app
 
 def test_welcome():
-    assert welcome() == "Welcome to Company Application"
+    client = app.test_client()
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert response.json["message"] == "Welcome to Company Application"
