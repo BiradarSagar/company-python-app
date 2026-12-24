@@ -29,13 +29,23 @@ pipeline {
         }
 
         stage('Build') {
-            steps {
-             sh '''
+    steps {
+        echo 'Preparing Python dependencies for Docker'
+
+        sh '''
             python3 -m venv .venv
+
             .venv/bin/pip install -r requirements.txt
 
             mkdir -p wheelhouse
-            python3 -m pip download --only-binary=:all: --dest wheelhouse -r requirements.txt
+
+            .venv/bin/pip download \
+                --only-binary=:all: \
+                --dest wheelhouse \
+                -r requirements.txt
+
+            echo "Downloaded packages:"
+            ls -lh wheelhouse
         '''
     }
 }
