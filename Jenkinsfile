@@ -29,23 +29,30 @@ pipeline {
             }
         }
 
-        stage('Prepare Docker Dependencies') {
-            steps {
-                echo 'Downloading packages for offline Docker build'
+        
+stage('Prepare Docker Dependencies') {
+    steps {
+        echo 'Downloading Python 3.12 compatible packages'
 
-                sh '''
-                    mkdir -p wheelhouse
+        sh '''
+            rm -rf wheelhouse
+            mkdir -p wheelhouse
 
-                    .venv/bin/pip download \
-                        --only-binary=:all: \
-                        --dest wheelhouse \
-                        -r requirements.txt
+            .venv/bin/pip download \
+                --python-version 3.12 \
+                --implementation cp \
+                --abi cp312 \
+                --platform manylinux2014_x86_64 \
+                --only-binary=:all: \
+                --dest wheelhouse \
+                -r requirements.txt
 
-                    echo "Downloaded packages:"
-                    ls -lh wheelhouse
-                '''
-            }
-        }
+            echo "Downloaded packages:"
+            ls -lh wheelhouse
+        '''
+    }
+}
+
 
         stage('Docker Build') {
             steps {
