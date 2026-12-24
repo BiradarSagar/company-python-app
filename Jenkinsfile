@@ -1,3 +1,4 @@
+
 pipeline {
 
     agent any
@@ -28,27 +29,31 @@ pipeline {
             }
         }
 
-        stage('Build') {
-    steps {
-        echo 'Preparing Python dependencies for Docker'
+        stage('Prepare Docker Dependencies') {
+            steps {
+                echo 'Downloading packages for offline Docker build'
 
-        sh '''
-            python3 -m venv .venv
+                sh '''
+                    mkdir -p wheelhouse
 
-            .venv/bin/pip install -r requirements.txt
+                    .venv/bin/pip download \
+                        --only-binary=:all: \
+                        --dest wheelhouse \
+                        -r requirements.txt
 
-            mkdir -p wheelhouse
+                    echo "Downloaded packages:"
+                    ls -lh wheelhouse
+                '''
+            }
+        }
 
-            .venv/bin/pip download \
-                --only-binary=:all: \
-                --dest wheelhouse \
-                -r requirements.txt
+        stage('Docker Build') {
+            steps {
+                echo 'Building Docker image'
 
-            echo "Downloaded packages:"
-            ls -lh wheelhouse
-        '''
-    }
-}
+                sh 'docker build -t ${APP_NAME}:${IMAGE_TAG} .'
+            }
+        }
 
         stage('Deploy') {
             steps {
