@@ -68,7 +68,7 @@ stage('Prepare Docker Dependencies') {
 
                 sh '''
                     docker rm -f company-app || true
-                    docker run -d --name company-app --network slirp4netns -p 5000:5000 ${APP_NAME}:${IMAGE_TAG}
+                    JENKINS_NODE_COOKIE=dontKillMe docker run -d --name company-app --network slirp4netns -p 5000:5000 ${APP_NAME}:${IMAGE_TAG}
                 '''
             }
         }
