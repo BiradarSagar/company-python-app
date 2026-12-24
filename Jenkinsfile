@@ -28,13 +28,17 @@ pipeline {
             }
         }
 
-        stage('Docker Build') {
+        stage('Build') {
             steps {
-                echo 'Building Docker image'
+             sh '''
+            python3 -m venv .venv
+            .venv/bin/pip install -r requirements.txt
 
-                sh 'docker build -t ${APP_NAME}:${IMAGE_TAG} .'
-            }
-        }
+            mkdir -p wheelhouse
+            python3 -m pip download --only-binary=:all: --dest wheelhouse -r requirements.txt
+        '''
+    }
+}
 
         stage('Deploy') {
             steps {
